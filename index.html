@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Der Baum</title>
+<style>
+	html, body { margin: 0; height: 100%; background: #05040d; color: #ebe3ff; font-family: system-ui, "Segoe UI", sans-serif; overflow: hidden; }
+	canvas { display: block; outline: none; touch-action: none; }
+	#laden { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem;
+		padding: 1.5rem; box-sizing: border-box; text-align: center; background: linear-gradient(#070513, #1d1640); transition: opacity .7s; }
+	#laden.weg { opacity: 0; pointer-events: none; }
+	h1 { font-weight: 400; font-size: clamp(2.2rem, 7vw, 4rem); letter-spacing: .12em; margin: 0; }
+	p { margin: 0; color: #b3a8e0; line-height: 1.6; max-width: 34rem; }
+	#balken { width: min(20rem, 70vw); height: 3px; background: #ffffff22; border-radius: 2px; overflow: hidden; }
+	#balken div { width: 0; height: 100%; background: #ffde94; transition: width .2s; }
+	#freigabe { display: flex; align-items: center; gap: .9rem; text-align: left; }
+	#freigabe b { flex: none; width: 3.2rem; height: 3.2rem; display: grid; place-items: center; font-size: 1.8rem; font-weight: 500; color: #ebe3ff; border: 2px solid #ffd84a; }
+	#freigabe span { font-size: .9rem; }
+	#freigabe strong { display: block; color: #ebe3ff; font-weight: 500; font-size: 1rem; }
+	#fehler { color: #ff9aa8; }
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+</head>
+<body>
+<canvas id="canvas" tabindex="0">Dein Browser kann dieses Spiel leider nicht anzeigen.</canvas>
+<div id="laden">
+	<h1>Der Baum</h1>
+	<div id="freigabe"><b>6</b><span><strong>Ab 6 Jahren</strong>Handlungsdruck, Verlust und Einsamkeit<br>(Einstufung durch den Anbieter)</span></div>
+	<div id="balken" role="progressbar" aria-label="Ladefortschritt"><div></div></div>
+	<p id="lage">Lädt …</p>
+	<p>Am besten am Computer, mit Kopfhörern und Vollbild. Dein Fortschritt wird in diesem Browser gespeichert.</p>
+	<p id="fehler" role="alert"></p>
+</div>
+<script src="index.js"></script>
+<script>
+const EINSTELLUNG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1254920,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const FAEDEN = false;
+const laden = document.getElementById('laden');
+const lage = document.getElementById('lage');
+const balken = document.querySelector('#balken div');
+const fehler = (t) => { document.getElementById('fehler').textContent = t; lage.textContent = 'Das hat leider nicht geklappt.'; };
+if (matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches) {
+	lage.textContent = 'Auf dem Handy fehlt die Steuerung. Öffne den Link bitte am Computer.';
+} else {
+	const fehlt = Engine.getMissingFeatures({ threads: FAEDEN });
+	if (fehlt.length) {
+		fehler('Deinem Browser fehlt etwas: ' + fehlt.join(', ') + '. Versuch es mit einem aktuellen Chrome, Edge oder Firefox.');
+	} else {
+		new Engine(EINSTELLUNG).startGame({
+			onProgress: (jetzt, ganz) => { if (ganz > 0) { balken.style.width = (100 * jetzt / ganz) + '%'; lage.textContent = 'Lädt … ' + Math.round(100 * jetzt / ganz) + ' %'; } },
+		}).then(() => { laden.classList.add('weg'); document.getElementById('canvas').focus(); }, (e) => fehler(String(e.message || e)));
+	}
+}
+</script>
+</body>
+</html>
+
